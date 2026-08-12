@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>animated-cover-card — before / after</title>
+<style>
+  :root { color-scheme: dark; }
+  body {
+    margin: 0; padding: 10px;
+    background: #0b0b0d; color: #e5e5e7;
+    font: 13px/1.4 system-ui, sans-serif;
+  }
+  #bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
+  #bar button, #bar select {
+    font: inherit; font-size: 11px; padding: 3px 8px; cursor: pointer;
+    background: #1c1c1e; color: inherit; border: 1px solid #38383a; border-radius: 6px;
+  }
+  #bar button.on { background: #0a84ff; border-color: #0a84ff; color: #fff; }
+  #pair { display: flex; gap: 14px; align-items: flex-start; overflow-x: auto; padding-bottom: 8px; }
+  figure { margin: 0; flex: 0 0 auto; }
+  figcaption {
+    font-size: 11px; text-transform: uppercase; letter-spacing: .06em;
+    color: #a1a1a6; margin-bottom: 5px;
+  }
+  figcaption b { color: #e5e5e7; }
+  iframe { border: 1px solid #38383a; border-radius: 8px; background: #111113; display: block; }
+</style>
+</head>
+<body>
+
+<div id="bar">
+  <span>width</span>
+  <span id="widths"></span>
+  <select id="scenario">
+    <option value="grid">Grid card (counts 1–8)</option>
+    <option value="columns">Grid card (column counts)</option>
+    <option value="narrow">Narrow parent containers</option>
+    <option value="stacks">Stacks</option>
+    <option value="sections">Sections</option>
+    <option value="states">States &amp; long names</option>
+  </select>
+  <select id="names">
+    <option value="short">short names</option>
+    <option value="long">long names</option>
+    <option value="mixed">mixed names</option>
+  </select>
+  <select id="theme">
+    <option value="dark">dark</option>
+    <option value="light">light</option>
+  </select>
+  <label><input type="number" id="height" value="820" min="300" max="2000" step="20" style="width:70px"> px tall</label>
+</div>
+
+<div id="pair">
+  <figure><figcaption>before — <b>v1.0.1 baseline</b></figcaption><iframe id="a"></iframe></figure>
+  <figure><figcaption>after — <b>fixed</b></figcaption><iframe id="b"></iframe></figure>
+</div>
+
+<script>
+const WIDTHS = [320, 360, 375, 390, 412, 430, 600, 768, 800, 1024, 1280, 1366, 1440, 1920];
+let width = 390;
+
+const widthsEl = document.getElementById("widths");
+WIDTHS.forEach((w) => {
+  const b = document.createElement("button");
+  b.textContent = w; b.dataset.w = w;
+  b.onclick = () => { width = w; paint(); };
+  widthsEl.appendChild(b);
+});
+
+function paint() {
+  const scenario = document.getElementById("scenario").value;
+  const names = document.getElementById("names").value;
+  const theme = document.getElementById("theme").value;
+  const h = document.getElementById("height").value;
+
+  [...widthsEl.children].forEach((b) => b.classList.toggle("on", +b.dataset.w === width));
+
+  for (const [id, v] of [["a", "baseline"], ["b", "fixed"]]) {
+    const f = document.getElementById(id);
+    f.style.width = width + "px";
+    f.style.height = h + "px";
+    f.src = `./harness.html?v=${v}&_=${width}-${scenario}-${names}-${theme}`;
+    f.onload = () => {
+      const apply = () => {
+        if (!f.contentWindow.harness) return setTimeout(apply, 30);
+        f.contentWindow.harness.set({ scenario, names, state: "mixed", theme, hideBar: true });
+      };
+      apply();
+    };
+  }
+}
+
+["scenario", "names", "theme", "height"].forEach((id) =>
+  document.getElementById(id).addEventListener("change", paint));
+
+paint();
+</script>
+</body>
+</html>
