@@ -1,0 +1,28 @@
+<!doctype html><html data-theme="dark"><head><meta charset="utf-8"><title>reg</title></head><body>
+<div id="m"></div>
+<script src="./ha-stub.js"></script>
+<script src="./behavior-test.js"></script>
+<script>
+const s=document.createElement("script"); s.src="../animated-cover-card.js";
+s.onload=()=>setTimeout(()=>{
+  const out={};
+  // behaviour suite
+  try { const r=runBehaviorTests(); out.behaviour={passed:r.passed,failed:r.failed,failures:r.failures.map(f=>f.name)}; }
+  catch(e){ out.behaviour={error:String(e)}; }
+  // standalone geometry: the four-across desktop reference must be unchanged
+  const box=document.createElement("div"); box.style.cssText="width:119px"; document.body.appendChild(box);
+  const c=document.createElement("animated-cover-card");
+  c.setConfig({entity:"cover.test_cover_1",name:"Cover 1"});
+  box.appendChild(c);
+  c.hass=window.HaStub.makeHass([{entity_id:"cover.test_cover_1",state:"closed",attributes:{friendly_name:"Cover 1",current_position:0}}]);
+  setTimeout(()=>{
+    const btn=c.shadowRoot.querySelector(".btn"), icon=c.shadowRoot.querySelector(".icon-wrap > ha-icon"), nm=c.shadowRoot.querySelector(".name");
+    const cs=getComputedStyle(btn), r=btn.getBoundingClientRect();
+    out.standalone={tile:Math.round(r.width)+"x"+Math.round(r.height),padding:cs.paddingTop,radius:cs.borderTopLeftRadius,
+      icon:Math.round(icon.getBoundingClientRect().width)+"px",nameFont:getComputedStyle(nm).fontSize,
+      hostH:Math.round(c.getBoundingClientRect().height)};
+    document.documentElement.appendChild(document.createComment("FULL:"+JSON.stringify(out)));
+  },500);
+},600);
+document.head.appendChild(s);
+</script></body></html>

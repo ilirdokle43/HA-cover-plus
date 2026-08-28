@@ -1,0 +1,34 @@
+<!doctype html>
+<html data-theme="dark"><head><meta charset="utf-8"><title>sections cell</title>
+<style>
+  :root{--primary-text-color:#e5e5e7;--card-background-color:#1c1c1e;--ha-card-background:#1c1c1e;--primary-background-color:#111113;--divider-color:#38383a}
+  body{margin:0;background:var(--primary-background-color);color:var(--primary-text-color);font:13px system-ui}
+  /* Faithful hui-section: 12-col grid, 56px auto-rows, 8px gap. Each card sits
+     in a plain display:block wrapper inside its grid cell - this is the part
+     that does NOT stretch the card, unlike a horizontal-stack. */
+  .section{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:minmax(56px,auto);gap:8px;max-width:500px;padding:10px}
+  .cell{display:block}
+  .huicard{display:contents}
+  .tall{background:var(--ha-card-background);border-radius:12px;padding:12px;box-sizing:border-box;height:152px}
+</style></head><body>
+<div class="section">
+  <div class="cell" style="grid-column:span 3;grid-row:span 1"><div class="huicard"><animated-cover-card id="c"></animated-cover-card></div></div>
+  <div class="cell" style="grid-column:span 9;grid-row:span 1"><div class="huicard"><div class="tall">AC-like card, 152px</div></div></div>
+</div>
+<script src="./ha-stub.js"></script>
+<script>
+const s=document.createElement("script"); s.src="../animated-cover-card.js";
+s.onload=()=>{
+  const hass=window.HaStub.makeHass([{entity_id:"cover.test_cover_1",state:"closed",attributes:{friendly_name:"Cover 1",current_position:0}}]);
+  const c=document.getElementById("c"); c.setConfig({entity:"cover.test_cover_1",name:"Cover 1"}); c.hass=hass;
+  setTimeout(()=>{
+    const cell=c.closest(".cell"), tall=document.querySelector(".tall"), btn=c.shadowRoot.querySelector(".btn");
+    const h=e=>+e.getBoundingClientRect().height.toFixed(1), b=e=>+e.getBoundingClientRect().bottom.toFixed(1);
+    document.documentElement.appendChild(document.createComment("MEASURE:"+JSON.stringify({
+      cell:h(cell), host:h(c), tile:h(btn), neighbour:h(tall),
+      bottomDelta:+(b(tall)-b(btn)).toFixed(2)
+    })));
+  },700);
+};
+document.head.appendChild(s);
+</script></body></html>

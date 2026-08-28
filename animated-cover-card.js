@@ -1,4 +1,4 @@
-const CARD_VERSION = "2026.8.28";
+const CARD_VERSION = "2026.8.28.1";
 
 console.info(
   `%c ANIMATED-COVER-CARD %c v${CARD_VERSION} `,
@@ -94,9 +94,26 @@ class AnimatedCoverCard extends HTMLElement {
          * 40px icon, 12px name).
          */
         :host {
-          display: block;
+          /* A block-level flex column: externally this still lays out exactly
+             like the previous display:block, but it lets .frame grow into the
+             host's height, which a percentage height cannot do while the host's
+             own computed height is auto. */
+          display: flex;
+          flex-direction: column;
           container: animatedcovercard / inline-size;
           -webkit-tap-highlight-color: transparent;
+          /* Fill the slot Home Assistant gives us when that slot has a height
+             of its own. In a Sections view each card sits in a plain block
+             wrapper inside the grid cell, so nothing stretches the card and it
+             would otherwise paint its square inside a taller cell.
+
+             min-height, not height: a definite height on a flex or grid item
+             cancels the stretch that already aligns the card inside a
+             horizontal-stack, which would undo the row fix. min-height raises
+             the floor without ever suppressing stretch, and against a parent of
+             auto height - masonry, a vertical stack, a card on its own - a
+             percentage min-height resolves to zero, so nothing changes. */
+          min-height: 100%;
         }
         /* Centres the tile once it hits its size cap. The cap lives on .btn
            rather than :host because an auto margin on a size-contained host
@@ -114,7 +131,7 @@ class AnimatedCoverCard extends HTMLElement {
           display: flex;
           align-items: stretch;
           justify-content: center;
-          height: 100%;
+          flex: 1 1 auto;
         }
         .btn {
           display: flex;

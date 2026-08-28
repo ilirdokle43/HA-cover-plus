@@ -1,5 +1,33 @@
 # Changelog
 
+## 2026.8.28.1
+
+### Fixed
+
+- In a **Sections** view the card did not fill its grid cell. Each card there
+  sits in a plain `display: block` wrapper, so nothing stretched it and it kept
+  painting a square inside a taller cell — leaving it short of a neighbour in
+  the same row. It now fills the cell.
+
+  The card is a block-level flex column and uses `min-height: 100%`, not
+  `height: 100%`: a definite height on a flex or grid item cancels the stretch
+  that already aligns the card inside a `horizontal-stack`, which would have
+  undone the previous release's fix. Both layouts were measured together.
+
+### Unchanged
+
+- Standalone geometry is identical to the pixel: the four-across reference tile
+  is still 119x119, padding 9.996px, radius 17.85px, icon 40px, name 11.9px.
+- Row matching inside a `horizontal-stack` still lands within 0.0px at 304,
+  374, 390, 500 and 768px container widths.
+
+### Note
+
+Two cards in a Sections view only share a height if they occupy the same grid
+row track. A card asking for `rows: 2` gets its own 120px track regardless of a
+taller neighbour; set it to 1 row, or put both cards in a `horizontal-stack`.
+
+
 ## 2026.8.28
 
 ### Fixed

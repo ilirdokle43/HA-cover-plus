@@ -32,7 +32,7 @@ Light and dark themes are both supported:
 
 1. Copy `animated-cover-card.js` to `config/www/`
 2. Settings → Dashboards → ⋮ → **Resources** → Add resource
-   - URL `/local/animated-cover-card.js?v=2026.8.28`
+   - URL `/local/animated-cover-card.js?v=2026.8.28.1`
    - Type **JavaScript Module**
 
 Bump the `?v=` value whenever you replace the file — browsers and the companion
@@ -135,8 +135,13 @@ the tile's *width*, never its height. On its own, or in a vertical stack or
 masonry column, there is nothing to match and the tile stays square as before.
 
 This is automatic: no option to set, and nothing in the card looks at its
-neighbours. It falls out of Home Assistant already stretching the card element
-itself, since the `hui-card` wrapper around it is `display: contents`.
+neighbours.
+
+In a **Sections** view the same applies to the card's grid cell — but two cards
+only share a height there if they sit in the same grid row track. A card asking
+for 2 rows gets its own 120px track no matter how tall its neighbour is. To line
+them up, either give the card 1 row in the layout editor or put both cards in a
+`horizontal-stack`.
 
 ### Layout notes
 
