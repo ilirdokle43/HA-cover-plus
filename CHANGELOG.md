@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.1
+## 2026.8.28
 
 ### Fixed
 
@@ -65,3 +65,8 @@ dashboard column as it does on a small phone.
 ## 1.0.1
 
 Initial release.
+
+---
+
+Versions are dated `YEAR.MONTH.DAY`. A second release on the same day
+gets a `.1` suffix, a third `.2`, and so on.

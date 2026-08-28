@@ -1,4 +1,4 @@
-const CARD_VERSION = "1.1.1";
+const CARD_VERSION = "2026.8.28";
 
 console.info(
   `%c ANIMATED-COVER-CARD %c v${CARD_VERSION} `,

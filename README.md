@@ -32,7 +32,7 @@ Light and dark themes are both supported:
 
 1. Copy `animated-cover-card.js` to `config/www/`
 2. Settings → Dashboards → ⋮ → **Resources** → Add resource
-   - URL `/local/animated-cover-card.js?v=1.1.1`
+   - URL `/local/animated-cover-card.js?v=2026.8.28`
    - Type **JavaScript Module**
 
 Bump the `?v=` value whenever you replace the file — browsers and the companion
