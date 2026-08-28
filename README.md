@@ -32,7 +32,7 @@ Light and dark themes are both supported:
 
 1. Copy `animated-cover-card.js` to `config/www/`
 2. Settings → Dashboards → ⋮ → **Resources** → Add resource
-   - URL `/local/animated-cover-card.js?v=1.1.0`
+   - URL `/local/animated-cover-card.js?v=1.1.1`
    - Type **JavaScript Module**
 
 Bump the `?v=` value whenever you replace the file — browsers and the companion
@@ -125,6 +125,18 @@ card_mod:
 
 On a Sections dashboard the card asks for 3 of the 12 columns and 2 rows — four
 across — and can be resized from there in the UI.
+
+### Matching a taller card in the same row
+
+Placed beside a taller card in a `horizontal-stack` or `grid`, the tile grows to
+the row's height instead of leaving a gap under it, so the bottom edges line up.
+The icon and name stay centred as a group and keep their size — they scale with
+the tile's *width*, never its height. On its own, or in a vertical stack or
+masonry column, there is nothing to match and the tile stays square as before.
+
+This is automatic: no option to set, and nothing in the card looks at its
+neighbours. It falls out of Home Assistant already stretching the card element
+itself, since the `hui-card` wrapper around it is `display: contents`.
 
 ### Layout notes
 

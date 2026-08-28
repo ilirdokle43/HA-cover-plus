@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.1.1
+
+### Fixed
+
+- Beside a taller card in the same stretched row, the card's outer box grew to
+  the row height but the painted tile stayed square, so the bottom edges did not
+  line up. The tile now fills the height it is given. Measured at 304, 374, 390,
+  500 and 768px container widths, with one, two and three cards in the row: the
+  tile matches the tallest neighbour to within 0.0px in every case.
+
+### Unchanged
+
+- A card on its own, in a vertical stack, or in a masonry column keeps exactly
+  its previous size — the four-across reference tile is still 119x119 with a
+  40px icon and an 11.9px name, to the pixel.
+- Icon, name, padding and radius still scale with the tile's width only, so the
+  extra height never enlarges them.
+- A shorter neighbour does not stretch the card; it simply sets the row height.
+
+
 ## 1.1.0
 
 Responsive rework. The tile now sizes itself from the width Home Assistant gives

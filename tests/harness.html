@@ -1,9 +1,9 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>animated-cover-card — responsive harness</title>
+<title>animated-cover-card â€” responsive harness</title>
 <style>
   :root {
     --primary-text-color: #e5e5e7;
@@ -83,11 +83,34 @@
   /* masonry view column */
   .ha-masonry { max-width: 500px; display: flex; flex-direction: column; gap: 8px; }
 
-  /* hui-horizontal-stack-card */
-  .ha-hstack { display: flex; }
-  .ha-hstack > * { flex: 1 1 0; min-width: 0; margin: 0 4px; }
-  .ha-hstack > *:first-child { margin-left: 0; }
-  .ha-hstack > *:last-child { margin-right: 0; }
+  /* hui-horizontal-stack-card.
+     Verified against the live DOM on 2026-08-15: the stack's #root is
+     display:flex with align-items:normal (which behaves as stretch), and the
+     <hui-card> wrapper around each child is display:contents - so the card
+     element itself is the flex item and is stretched by the row. */
+  .ha-hstack { display: flex; gap: 8px; }
+  /* Because hui-card is display:contents the real flex item is the card
+     element, and that is where the live DOM shows `flex: 1 1 0px`. Applying it
+     to the wrapper instead collapses a size-contained card to nothing. */
+  .ha-hstack > *,
+  .ha-hstack > .hui-card > * { flex: 1 1 0; min-width: 0; }
+
+  /* Stand-in for hui-card, which is transparent to layout. */
+  .hui-card { display: contents; }
+
+  /* A neighbour card of arbitrary height, standing in for any taller card.
+     Deliberately not modelled on any particular card. */
+  .neighbour {
+    background: var(--ha-card-background, var(--card-background-color));
+    border-radius: 12px;
+    padding: 12px;
+    box-sizing: border-box;
+    font-size: 12px;
+    color: var(--primary-text-color);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+  }
+  .neighbour b { display: block; font-size: 15px; margin-bottom: 4px; }
+  .neighbour .filler { display: block; }
 
   /* hui-vertical-stack-card */
   .ha-vstack > * + * { margin-top: 8px; }
@@ -122,13 +145,14 @@
   </fieldset>
   <fieldset><legend>scenario</legend>
     <select id="scenario">
-      <option value="grid">Grid card (counts 1–8)</option>
+      <option value="grid">Grid card (counts 1â€“8)</option>
       <option value="columns">Grid card (column counts)</option>
       <option value="sections">Sections dashboard</option>
       <option value="narrow">Narrow parent containers</option>
       <option value="stacks">Stacks (h / v / panel)</option>
       <option value="states">States &amp; long names</option>
       <option value="resize">Live resizable box</option>
+      <option value="row">Row: cover beside taller cards</option>
     </select>
   </fieldset>
   <fieldset><legend>theme</legend>
@@ -160,6 +184,7 @@
   <section data-scenario="stacks"></section>
   <section data-scenario="states"></section>
   <section data-scenario="resize"></section>
+  <section data-scenario="row"></section>
   <section data-scenario="shot"></section>
 </main>
 
@@ -167,10 +192,17 @@
 <script>
 /* ------------------------------------------------------------ card source */
 const params = new URLSearchParams(location.search);
-const VERSION = params.get("v") === "baseline" ? "baseline" : "fixed";
-const SRC = VERSION === "baseline"
-  ? "./baseline/animated-cover-card.baseline.js"
-  : "../animated-cover-card.js";
+/* baseline   = frozen v1.0.1, before the responsive work
+   prestretch = today's card with .frame align-items:center, i.e. before the
+                row-height fix - the correct "before" for that change alone
+   fixed      = the working card */
+const SOURCES = {
+  baseline: "./baseline/animated-cover-card.baseline.js",
+  prestretch: "./prestretch/animated-cover-card.prestretch.js",
+  fixed: "../animated-cover-card.js",
+};
+const VERSION = SOURCES[params.get("v")] ? params.get("v") : "fixed";
+const SRC = SOURCES[VERSION];
 
 /* --------------------------------------------------------------- fixtures */
 const SHORT_NAMES = ["Cover 1","Cover 2","Cover 3","Cover 4","Cover 5","Cover 6","Cover 7","Cover 8"];
@@ -249,13 +281,13 @@ function panel(title, node, { measure = true, note } = {}) {
   if (measure) {
     const span = document.createElement("span");
     span.className = "w";
-    h.append(" — ", span);
+    h.append(" â€” ", span);
     wrap._measure = () => {
       const first = node.querySelector("animated-cover-card");
       const cw = node.getBoundingClientRect().width;
       const r = first ? first.getBoundingClientRect() : null;
       span.textContent = r
-        ? `container ${Math.round(cw)}px · card ${Math.round(r.width)}×${Math.round(r.height)}px`
+        ? `container ${Math.round(cw)}px Â· card ${Math.round(r.width)}Ã—${Math.round(r.height)}px`
         : `container ${Math.round(cw)}px`;
     };
   }
@@ -274,14 +306,14 @@ const BUILDERS = {
   grid() {
     const out = [];
     for (const n of [1, 2, 3, 4, 6, 8]) {
-      out.push(panel(`${n} card${n > 1 ? "s" : ""} · grid card, columns: 4, square`, gridCard(n, 4)));
+      out.push(panel(`${n} card${n > 1 ? "s" : ""} Â· grid card, columns: 4, square`, gridCard(n, 4)));
     }
     return out;
   },
 
   columns() {
     return [1, 2, 3, 4, 6, 8].map((c) =>
-      panel(`grid card · columns: ${c} · 8 cards`, gridCard(8, c))
+      panel(`grid card Â· columns: ${c} Â· 8 cards`, gridCard(8, c))
     );
   },
 
@@ -297,7 +329,7 @@ const BUILDERS = {
         c.style.gridRow = "span 2";
         sec.appendChild(c);
       }
-      out.push(panel(`hui-section · card spans ${span}/12 columns, 2 rows`, sec));
+      out.push(panel(`hui-section Â· card spans ${span}/12 columns, 2 rows`, sec));
     }
     // No grid options declared -> HA gives the card the full 12 columns.
     const full = document.createElement("div");
@@ -306,7 +338,7 @@ const BUILDERS = {
     solo.style.gridColumn = "span 12";
     solo.style.gridRow = "span 2";
     full.appendChild(solo);
-    out.push(panel("hui-section · single card, full 12-column span", full,
+    out.push(panel("hui-section Â· single card, full 12-column span", full,
       { note: "This is what a Sections dashboard gives a card that declares no grid options." }));
     return out;
   },
@@ -319,7 +351,7 @@ const BUILDERS = {
       box.style.maxWidth = "100%";
       const g = gridCard(4, w < 200 ? 2 : 4);
       box.appendChild(g);
-      out.push(panel(`parent ${w}px · grid card, columns: ${w < 200 ? 2 : 4}`, box));
+      out.push(panel(`parent ${w}px Â· grid card, columns: ${w < 200 ? 2 : 4}`, box));
     }
     // Single card in a very wide slot -- the "giant tile" check.
     const wide = document.createElement("div");
@@ -336,18 +368,18 @@ const BUILDERS = {
       const h = document.createElement("div");
       h.className = "ha-hstack";
       for (let i = 0; i < n; i++) h.appendChild(makeCard(i));
-      out.push(panel(`horizontal-stack · ${n} cards`, h));
+      out.push(panel(`horizontal-stack Â· ${n} cards`, h));
     }
     const v = document.createElement("div");
     v.className = "ha-vstack";
     v.style.maxWidth = "500px";
     for (let i = 0; i < 3; i++) v.appendChild(makeCard(i));
-    out.push(panel("vertical-stack · 3 cards (masonry column width)", v));
+    out.push(panel("vertical-stack Â· 3 cards (masonry column width)", v));
 
     const m = document.createElement("div");
     m.className = "ha-masonry";
     m.appendChild(gridCard(8, 4));
-    out.push(panel("masonry column (500px) · grid card with 8 cards", m));
+    out.push(panel("masonry column (500px) Â· grid card with 8 cards", m));
     return out;
   },
 
@@ -365,7 +397,7 @@ const BUILDERS = {
         const idx = r * 4 + i;
         g.appendChild(makeCard(idx));
       });
-      out.push(panel(`states: ${row.join(" · ")}`, g));
+      out.push(panel(`states: ${row.join(" Â· ")}`, g));
     });
     // Font-size config extremes.
     for (const fs of [8, 12, 22]) {
@@ -377,7 +409,7 @@ const BUILDERS = {
     }
     const log = document.createElement("div");
     log.className = "svc";
-    log.textContent = "tap a card — service calls appear here";
+    log.textContent = "tap a card â€” service calls appear here";
     window.addEventListener("stub-service-call", (e) => {
       log.textContent = `${JSON.stringify(window.HaStub.getServiceLog().slice(-6), null, 1)}`;
     });
@@ -386,6 +418,49 @@ const BUILDERS = {
     wrap.innerHTML = "<h2>service call log</h2>";
     wrap.appendChild(log);
     out.push(wrap);
+    return out;
+  },
+
+  /* A cover card sharing a stretched row with neighbours of other heights.
+     Reproduces the real hui-horizontal-stack-card DOM: flex row, and a
+     display:contents wrapper so the card itself is the flex item. */
+  row() {
+    const out = [];
+    const mk = (label, width, neighbours) => {
+      const box = document.createElement("div");
+      box.style.width = width + "px";
+      box.style.maxWidth = "100%";
+
+      const stack = document.createElement("div");
+      stack.className = "ha-hstack";
+
+      const wrapCover = document.createElement("div");
+      wrapCover.className = "hui-card";
+      wrapCover.appendChild(makeCard(0));
+      stack.appendChild(wrapCover);
+
+      for (const n of neighbours) {
+        const w = document.createElement("div");
+        w.className = "hui-card";
+        const card = document.createElement("div");
+        card.className = "neighbour";
+        card.innerHTML = `<b>${n.title}</b>` +
+          `<span class="filler" style="height:${n.filler}px"></span>` +
+          `<span>${n.filler}px filler</span>`;
+        w.appendChild(card);
+        stack.appendChild(w);
+      }
+      box.appendChild(stack);
+      return panel(`${label} Â· container ${width}px`, box, { measure: false });
+    };
+
+    const w = +(params.get("w") || 500);
+    out.push(mk("cover + TALLER card", w, [{ title: "Taller", filler: 90 }]));
+    out.push(mk("cover + SHORTER card", w, [{ title: "Shorter", filler: 0 }]));
+    out.push(mk("cover + taller + another", w, [
+      { title: "Taller", filler: 90 }, { title: "Another", filler: 30 },
+    ]));
+    out.push(mk("cover alone in a stack", w, []));
     return out;
   },
 
@@ -410,7 +485,7 @@ const BUILDERS = {
       box.className = "resizer";
       box.style.width = cols === 2 ? "220px" : "440px";
       box.appendChild(gridCard(8, cols));
-      out.push(panel(`drag the bottom-right corner · ${cols} columns`, box,
+      out.push(panel(`drag the bottom-right corner Â· ${cols} columns`, box,
         { note: "Watch the icon, name and padding scale with the container, not the window." }));
     }
     return out;
@@ -433,7 +508,7 @@ function render() {
 
 function updateReadout() {
   const el = document.getElementById("readout");
-  el.textContent = `${VERSION} · viewport ${window.innerWidth}×${window.innerHeight}`;
+  el.textContent = `${VERSION} Â· viewport ${window.innerWidth}Ã—${window.innerHeight}`;
 }
 
 /* ----------------------------------------------------------------- wiring */
@@ -503,16 +578,43 @@ window.harness = {
         if (btn.scrollWidth - btn.clientWidth > 1)
           problems.push(`card ${i} content overflows horizontally by ${Math.round(btn.scrollWidth - btn.clientWidth)}px`);
         if (br.width < 44 || br.height < 44)
-          problems.push(`card ${i} touch target ${Math.round(br.width)}×${Math.round(br.height)}px < 44px`);
+          problems.push(`card ${i} touch target ${Math.round(br.width)}Ã—${Math.round(br.height)}px < 44px`);
       }
     });
     return {
       docOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      viewport: `${window.innerWidth}×${window.innerHeight}`,
+      viewport: `${window.innerWidth}Ã—${window.innerHeight}`,
       cards: document.querySelectorAll("animated-cover-card").length,
       problems: [...new Set(problems)],
     };
   },
+  /** Row scenario: does the cover card's painted tile match its neighbours? */
+  measureRow() {
+    const rows = [];
+    document.querySelectorAll(".panel").forEach((p) => {
+      const stack = p.querySelector(".ha-hstack");
+      if (!stack) return;
+      const cover = stack.querySelector("animated-cover-card");
+      if (!cover) return;
+      const tile = cover.shadowRoot.querySelector(".btn");
+      const neighbours = [...stack.querySelectorAll(".neighbour")];
+      const h = (el) => +el.getBoundingClientRect().height.toFixed(1);
+      const tallest = neighbours.length ? Math.max(...neighbours.map(h)) : null;
+      rows.push({
+        label: p.querySelector("h2").textContent.trim(),
+        rowHeight: h(stack),
+        coverHost: h(cover),
+        coverTile: h(tile),          // the painted rounded box
+        neighbours: neighbours.map(h),
+        tallestNeighbour: tallest,
+        // What the user actually sees: painted tile vs painted neighbour.
+        tileVsNeighbour: tallest === null ? null : +(tile.getBoundingClientRect().height - tallest).toFixed(2),
+        hostVsNeighbour: tallest === null ? null : +(cover.getBoundingClientRect().height - tallest).toFixed(2),
+      });
+    });
+    return rows;
+  },
+
   /** Measured geometry of the first card, for before/after comparison. */
   probe() {
     const c = document.querySelector("animated-cover-card");
@@ -534,6 +636,19 @@ window.harness = {
 
 /* ------------------------------------------------------------------- boot */
 if (ui.scenario === "shot") document.body.classList.add("shot");
+
+/* ?measure=1 embeds measureRow()'s result in an HTML comment, so a headless
+   --dump-dom run can read it without a devtools client. */
+if (params.get("measure")) {
+  window.addEventListener("load", () => setTimeout(() => {
+    try {
+      document.documentElement.appendChild(
+        document.createComment("MEASURE:" + JSON.stringify(window.harness.measureRow())));
+    } catch (e) {
+      document.documentElement.appendChild(document.createComment("MEASURE-ERROR:" + e.message));
+    }
+  }, 1200));
+}
 
 const s = document.createElement("script");
 s.src = SRC;

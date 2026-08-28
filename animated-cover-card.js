@@ -1,4 +1,4 @@
-const CARD_VERSION = "1.1.0";
+const CARD_VERSION = "1.1.1";
 
 console.info(
   `%c ANIMATED-COVER-CARD %c v${CARD_VERSION} `,
@@ -100,10 +100,19 @@ class AnimatedCoverCard extends HTMLElement {
         }
         /* Centres the tile once it hits its size cap. The cap lives on .btn
            rather than :host because an auto margin on a size-contained host
-           makes grid and flex parents collapse it to zero width. */
+           makes grid and flex parents collapse it to zero width.
+
+           align-items: stretch is what lets the tile match a taller neighbour.
+           Home Assistant's horizontal-stack and grid already stretch the card
+           element itself (its <hui-card> wrapper is display:contents, so the
+           card *is* the flex/grid item and takes the row's height); without
+           stretch here the host grew but the painted tile stayed square, which
+           is exactly the misalignment this fixes. When the host height is auto
+           - standalone, masonry, a vertical stack - there is nothing to stretch
+           to, so .btn falls back to its 1:1 aspect-ratio and nothing changes. */
         .frame {
           display: flex;
-          align-items: center;
+          align-items: stretch;
           justify-content: center;
           height: 100%;
         }
